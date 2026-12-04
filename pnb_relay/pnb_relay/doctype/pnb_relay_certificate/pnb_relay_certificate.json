@@ -1,0 +1,101 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 17:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-04 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "PNB Relay",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "name": "PNB Relay Certificate",
+ "autoname": "field:certificate_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "title_field": "certificate_name",
+ "description": "Client certificate (mTLS) that this site presents to PNB for one corporate account.",
+ "fields": [
+  {
+   "fieldname": "certificate_name",
+   "fieldtype": "Data",
+   "label": "Certificate Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "description": "e.g. CLICKHORIZON. The calling pay4done site sends this name (Relay Certificate on its PNB Configuration)."
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Subject",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valid_until",
+   "fieldtype": "Datetime",
+   "label": "Valid Until",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_pem",
+   "fieldtype": "Section Break",
+   "label": "Certificate"
+  },
+  {
+   "fieldname": "client_cert",
+   "fieldtype": "Code",
+   "label": "Client Certificate PEM",
+   "reqd": 1,
+   "description": "Including the BEGIN/END CERTIFICATE lines. Add intermediate certificates below it if PNB needs the chain."
+  },
+  {
+   "fieldname": "client_key",
+   "fieldtype": "Password",
+   "label": "Client Private Key PEM",
+   "reqd": 1,
+   "length": 10000,
+   "description": "Including the BEGIN/END PRIVATE KEY lines. Stored encrypted, never shown again."
+  }
+ ],
+ "field_order": [
+  "certificate_name",
+  "enabled",
+  "column_break_a",
+  "subject",
+  "valid_until",
+  "section_pem",
+  "client_cert",
+  "client_key"
+ ]
+}
