@@ -19,11 +19,14 @@ Answer (HTTP 200 whenever PNB answered, whatever PNB's own status):
 Relay problems use the relay's own HTTP status: 401/403 refused, 400 bad request,
 502 PNB unreachable, 504 PNB timed out.
 
-Nothing about the call is stored except a PNB Relay Log row (no body, no headers: they
-carry the PNB token and the encrypted payment data).
+Every call is stored in a PNB Relay Log row, with the request headers, request body and
+PNB's response once the caller is accepted (right Relay Key and caller IP). Secrets are
+masked first: the Authorization token (last 6 characters kept), and any password / token
+value in the bodies.
 """
 
 import hmac
+import json
 import time
 from urllib.parse import urlparse
 
@@ -36,10 +39,59 @@ from pnb_relay.mtls import certificate_paths
 SETTINGS = "PNB Relay Settings"
 FORWARD_HEADERS = ("content-type", "authorization", "accept")
 CONNECT_TIMEOUT = 10
+MAX_LOGGED_CHARS = 60000
+# Values of these keys (any case, at any depth) are never written to the log.
+# Tokens keep their last 6 characters (to tell two tokens apart); passwords and secrets nothing.
+TOKEN_KEYS = {"accesstoken", "access_token", "refreshtoken", "refresh_token", "token"}
+HIDDEN_KEYS = {"password", "secret", "client_secret", "clientsecret"}
 
 
 def _lines(text):
 	return [line.strip() for line in (text or "").splitlines() if line.strip()]
+
+
+def _mask_token(value):
+	value = str(value or "")
+	scheme, _, token = value.partition(" ")
+	if not token:
+		scheme, token = "", value
+	shown = token[-6:] if len(token) > 12 else ""
+	return ((scheme + " ") if scheme else "") + "****" + shown
+
+
+def _mask(value):
+	if isinstance(value, dict):
+		masked = {}
+		for k, v in value.items():
+			key = str(k).lower()
+			if key in HIDDEN_KEYS and v:
+				masked[k] = "****"
+			elif key in TOKEN_KEYS and v:
+				masked[k] = _mask_token(v)
+			else:
+				masked[k] = _mask(v)
+		return masked
+	if isinstance(value, list):
+		return [_mask(v) for v in value]
+	return value
+
+
+def _as_text(value):
+	"""JSON for the log, secrets masked, cut to MAX_LOGGED_CHARS."""
+	if isinstance(value, str):
+		try:
+			value = json.loads(value)
+		except ValueError:
+			return value[:MAX_LOGGED_CHARS]
+	try:
+		text = json.dumps(_mask(value), indent=1, ensure_ascii=False, default=str)
+	except (TypeError, ValueError):
+		text = str(value)
+	return text[:MAX_LOGGED_CHARS]
+
+
+def _logged_headers(headers):
+	return _as_text({k: (_mask_token(v) if k.lower() == "authorization" else v) for k, v in headers.items()})
 
 
 def _log(entry, **values):
@@ -89,6 +141,9 @@ def forward():
 
 	body = data.get("body")
 	headers = {k: str(v) for k, v in (data.get("headers") or {}).items() if str(k).lower() in FORWARD_HEADERS}
+	# The caller is accepted from here on: keep what is sent to PNB (secrets masked).
+	entry["request_headers"] = _logged_headers(headers)
+	entry["request_body"] = _as_text(body)
 	max_timeout = cint(settings.max_timeout) or 100
 	timeout = min(max(cint(data.get("timeout")) or max_timeout, 1), max_timeout)
 
@@ -111,7 +166,8 @@ def forward():
 
 	elapsed_ms = int((time.monotonic() - started) * 1000)
 	_log(entry, result="Forwarded", http_status=response.status_code, duration_ms=elapsed_ms,
-		request_bytes=len(response.request.body or b""), response_bytes=len(response.content or b""))
+		request_bytes=len(response.request.body or b""), response_bytes=len(response.content or b""),
+		response_body=_as_text(response.text))
 	return {
 		"status_code": response.status_code,
 		"text": response.text,

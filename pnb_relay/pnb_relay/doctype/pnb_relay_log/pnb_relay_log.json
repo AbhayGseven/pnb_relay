@@ -4,7 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-04 17:00:00.000000",
+ "modified": "2026-12-10 12:30:00.000000",
  "modified_by": "Administrator",
  "module": "PNB Relay",
  "owner": "Administrator",
@@ -99,6 +99,34 @@
    "fieldtype": "Small Text",
    "label": "Error",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_break_payload",
+   "fieldtype": "Section Break",
+   "label": "Request and Response"
+  },
+  {
+   "fieldname": "request_headers",
+   "fieldtype": "Code",
+   "label": "Request Headers",
+   "options": "JSON",
+   "read_only": 1,
+   "description": "Headers sent to PNB. The Authorization token is masked (only its last 6 characters are shown)."
+  },
+  {
+   "fieldname": "request_body",
+   "fieldtype": "Code",
+   "label": "Request Body",
+   "options": "JSON",
+   "read_only": 1,
+   "description": "Body sent to PNB. Passwords and tokens are masked."
+  },
+  {
+   "fieldname": "response_body",
+   "fieldtype": "Code",
+   "label": "Response Body",
+   "read_only": 1,
+   "description": "PNB's answer. Tokens are masked."
   }
  ],
  "field_order": [
@@ -112,6 +140,10 @@
   "duration_ms",
   "request_bytes",
   "response_bytes",
-  "error"
+  "error",
+  "section_break_payload",
+  "request_headers",
+  "request_body",
+  "response_body"
  ]
 }
