@@ -1,0 +1,117 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 17:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-04 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "PNB Relay",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "request_time",
+ "sort_order": "DESC",
+ "states": [],
+ "name": "PNB Relay Log",
+ "autoname": "PRL-.YYYY.-.#######",
+ "naming_rule": "Expression",
+ "in_create": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "title_field": "url",
+ "description": "One row per forwarded call. Bodies and headers are not stored (they carry PNB tokens and encrypted payment data).",
+ "fields": [
+  {
+   "fieldname": "request_time",
+   "fieldtype": "Datetime",
+   "label": "Request Time",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "caller_ip",
+   "fieldtype": "Data",
+   "label": "Caller IP",
+   "read_only": 1
+  },
+  {
+   "fieldname": "url",
+   "fieldtype": "Small Text",
+   "label": "PNB URL",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "certificate",
+   "fieldtype": "Link",
+   "label": "Certificate",
+   "options": "PNB Relay Certificate",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "label": "Result",
+   "options": "Forwarded\nRefused\nFailed",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "http_status",
+   "fieldtype": "Int",
+   "label": "PNB HTTP Status",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "duration_ms",
+   "fieldtype": "Int",
+   "label": "Duration (ms)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "request_bytes",
+   "fieldtype": "Int",
+   "label": "Request Size (bytes)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "response_bytes",
+   "fieldtype": "Int",
+   "label": "Response Size (bytes)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Error",
+   "read_only": 1
+  }
+ ],
+ "field_order": [
+  "request_time",
+  "caller_ip",
+  "url",
+  "certificate",
+  "column_break_a",
+  "result",
+  "http_status",
+  "duration_ms",
+  "request_bytes",
+  "response_bytes",
+  "error"
+ ]
+}
